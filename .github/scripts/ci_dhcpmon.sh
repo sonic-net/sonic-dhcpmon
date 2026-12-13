@@ -33,7 +33,8 @@ download_flags=(--downloader_config="$mirrors" --distdir="$tools_dir/dist")
 flags=(--lockfile_mode=update --host_platform="$platform" --platforms="$platform" "${download_flags[@]}")
 archives=(//:runtime //:runtime.debug_symbols)
 bazel build "${flags[@]}" --jobs=4 "${archives[@]}" //:monitor_metadata
-bazel test "${flags[@]}" --jobs=4 --nocache_test_results --test_output=errors //:util_behavior_test
+bazel test "${flags[@]}" --jobs=4 --nocache_test_results --test_output=errors \
+  //:util_behavior_test //:management_interfaces_test
 
 for target in "${archives[@]}"; do
   file=$(bazel cquery "${flags[@]}" --output=files "$target")
@@ -60,8 +61,10 @@ for name in apt.lock requests sources; do
 done > "$out/infra-apt-inputs.txt"
 cp bazel-testlogs/util_behavior_test/test.{log,xml} "$out/"
 grep -Fx 'Monitor-production-utility-PASS 10 groups' "$out/test.log"
+cp bazel-testlogs/management_interfaces_test/test.log "$out/management_interfaces_test.log"
+cp bazel-testlogs/management_interfaces_test/test.xml "$out/management_interfaces_test.xml"
 bazel aquery "${flags[@]}" 'mnemonic("CppCompile", //:dhcpmon)' --output=text > "$out/daemon-compile-actions.txt"
-bazel aquery "${flags[@]}" 'mnemonic("DebAssemble", deps(set(//:runtime //:runtime.debug_symbols //:monitor_metadata //:util_behavior_test)))' \
+bazel aquery "${flags[@]}" 'mnemonic("DebAssemble", deps(set(//:runtime //:runtime.debug_symbols //:monitor_metadata //:util_behavior_test //:management_interfaces_test)))' \
   --output=jsonproto | python3 -c 'import json, sys; sys.exit("unexpected DEB assembly action") if json.load(sys.stdin).get("actions") else None'
 bazel mod graph --lockfile_mode=update "${download_flags[@]}" > "$out/module-graph.txt"
 cp MODULE.bazel.lock "$out/"
