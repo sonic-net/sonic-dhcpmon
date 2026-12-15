@@ -1,0 +1,18 @@
+{
+  "sonic-dhcpmon": {
+    "repository": "sonic-net/sonic-dhcpmon",
+    "branch": "master",
+    "workflow": ".github/workflows/bazel.yml",
+    "adapter": "reviewed",
+    "architectures": [
+      "amd64",
+      "arm64"
+    ],
+    "legacy_repository": "securely1g/sonic-dhcpmon",
+    "mode": "native",
+    "patches": [
+      "0001-module-version.patch"
+    ],
+    "overlay": []
+  }
+}
