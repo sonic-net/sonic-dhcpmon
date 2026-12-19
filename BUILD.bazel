@@ -68,3 +68,33 @@ native_runtime_test(
         "@dhcpmon_debian//libevent-dev",
     ],
 )
+
+cc_binary(
+    name = "management_interfaces_binary",
+    testonly = True,
+    srcs = [
+        "src/dhcp_check_profile_relay.cpp",
+        "src/dhcp_devman.cpp",
+        "src/health_check.cpp",
+        "src/util.cpp",
+        "tests/management_interfaces_test.cpp",
+    ] + glob(["src/*.h"]),
+    copts = ["-std=c++17", "-UNDEBUG"],
+    deps = [
+        "@dhcpmon_debian//libevent-dev:libevent_cc",
+        "@dhcpmon_debian//libexplain-dev:libexplain_cc",
+        "@jsoncpp//:jsoncpp",
+        "@sonic_swss_common//:libswsscommon_shared",
+    ],
+)
+
+native_runtime_test(
+    name = "management_interfaces_test",
+    binary = ":management_interfaces_binary",
+    runtime_payloads = [
+        "@sonic_swss_common//dist:libswsscommon_pkg",
+        "@sonic_swss_common//tools/bazel/runtime:test_runtime",
+        "@dhcpmon_debian//libexplain-dev",
+        "@dhcpmon_debian//libevent-dev",
+    ],
+)
